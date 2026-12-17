@@ -59,6 +59,9 @@ private val Headers.containsBrotli: Boolean
         return this["Content-Encoding"].equals("br", ignoreCase = true)
     }
 
+internal val Headers.hasCompressedContentEncoding: Boolean
+    get() = containsGzip || containsBrotli
+
 private val supportedEncodings = listOf("identity", "gzip", "br")
 
 internal val Headers.hasSupportedContentEncoding: Boolean

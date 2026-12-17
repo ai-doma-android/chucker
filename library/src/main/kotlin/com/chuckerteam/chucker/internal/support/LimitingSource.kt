@@ -11,9 +11,11 @@ internal class LimitingSource(
     private var bytesRead = 0L
     val isThresholdReached get() = bytesRead >= bytesCountThreshold
 
-    override fun read(sink: Buffer, byteCount: Long) = if (!isThresholdReached) {
-        super.read(sink, byteCount).also { bytesRead += it }
-    } else {
-        -1L
+    override fun read(sink: Buffer, byteCount: Long): Long {
+        if (byteCount == 0L) return 0L
+        if (isThresholdReached) return -1L
+        return super.read(sink, minOf(byteCount, bytesCountThreshold - bytesRead)).also {
+            if (it > 0) bytesRead += it
+        }
     }
 }
